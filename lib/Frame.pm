@@ -13,11 +13,8 @@ use v5.40;
 
 use Encode        qw'encode decode';
 use Unicode::UTF8 qw'encode_utf8 decode_utf8';
-use TOML::Tiny    qw'from_toml to_toml';
-use Path::Try;
 use Const::Fast;
 use IO::Async::Loop;
-use Net::Async::HTTP;
 use IO::Handle::Common;
 use Syntax::Keyword::Try;
 
@@ -42,6 +39,20 @@ field $default_controller_class = 'Frame::Controller::Default';
 field $default_controller_meta;
 field $startup_return : reader //= [];
 
+my class Middleware {
+
+};
+
+field $middleware = [];
+
+# my method adjust($field) [
+# my $mop = Object::Pad::MOP::CLass
+# ]
+
+ADJUST : params (:$middleware = [], :$wrap= []) {
+
+};
+
 ADJUST : params (%param) {
     unshift @INC, $INC[1];
     $self->app($self);
@@ -58,7 +69,7 @@ ADJUST : params (%param) {
     $controller_incpath //=
       exists $$config{controller_incpath}
     ? $$config{controller_incpath}
-    : __CLASS__ . '/Controller.pm';
+    : ( join '/', split /::/, __CLASS__ ) . '/Controller.pm';
 
     try {
         require "$controller_incpath";
@@ -90,11 +101,6 @@ ADJUST : params (%param) {
 
     push @$startup_return, $self->startup(%startup_opts);
 };
-
-# method loop {
-#     $loop //= IO::Async::Loop->new;
-#     $loop;
-# }
 
 method to_psgi {
     sub ($env) { $self->handler($env) }
@@ -159,6 +165,10 @@ method dispatch ($req) {
     }
 
     $res;
+}
+
+method add_middlware($package) {
+
 }
 
 method startup;

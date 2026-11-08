@@ -1,5 +1,5 @@
-*.yml
-!config-defaults.yml
+*.toml
+!config-defaults.toml
 ._*
 .DS_Store
 .carmel/
@@ -18,5 +18,6 @@ MYMETA.*
 *.pem
 .zed/
 authors/
-
+*.log
+*.pem
 *.tdy

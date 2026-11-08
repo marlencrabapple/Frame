@@ -5,9 +5,6 @@ use subs qw'requires recommends on';
 
 requires 'perl', 'v5.40';
 
-requires 'Plack';
-
-requires 'perl', 'v5.44';
 requires 'Const::Fast';
 
 use Const::Fast;
@@ -20,8 +17,8 @@ sub distname ($pkgname) {
 const our %pinned => (
     CRABAPP => {
         'Path::Try'          => '0.01_03',
-        'IO::Handle::Common' => '0.01_06',
-        'IPC::Nosh'          => '0.01_04',
+        'IO::Handle::Common' => '0.01_07',
+        'IPC::Nosh'          => '0.01_05',
         'Adjust::Params'     => '0.01_06'
     }
 );
@@ -33,11 +30,13 @@ foreach my ( $author, $modules ) (%pinned) {
     }
 }
 
+requires 'Plack';
+
 requires 'Const::Fast';
 requires 'Const::Fast::Exporter';
+
 requires 'Cpanel::JSON::XS';
 requires 'Crypt::Argon2';
-requires 'Cwd';
 
 requires 'DBD::SQLite';
 requires 'DBI';
@@ -55,6 +54,7 @@ requires 'IO::Async';
 requires 'IO::Async::SSL';
 requires 'IO::Socket::SSL';
 
+requires 'Cwd';
 requires 'File::ConfigDir';
 requires 'Net::SSLeay';
 requires 'Object::Pad';
@@ -65,8 +65,6 @@ requires 'Time::Moment';
 requires 'Syntax::Keyword::Dynamically';
 requires 'Syntax::Keyword::Try';
 
-requires 'MIME::Types';
-
 requires 'Mozilla::CA';
 
 requires 'Net::Async::HTTP';
@@ -75,6 +73,7 @@ requires 'Net::Async::WebSocket';
 requires 'Parallel::Prefork';
 requires 'Server::Starter';
 
+requires 'MIME::Types';
 requires 'TOML::Tiny';
 requires 'JSON::MaybeXS';
 requires 'Text::Xslate';

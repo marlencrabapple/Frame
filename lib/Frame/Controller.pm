@@ -58,14 +58,6 @@ method render (
     #my $class = __CLASS__;
     my $class = __PACKAGE__;
 
-    warn "An existing response was overwritten by a call to $class->render()."
-      . "To disable this warning or change response precedence configure"
-      . " 'template.default_res' as needed."
-      if ( $res && $self->res )
-      && ( !$opts{noop} || $config->{'template'}{default_res} );
-
-    # my $res = $opts{noop} ? $req->new_response : $self->res;
-
     dynamically $res =
       ( $opts{noop} || $config->{template}{default_res} eq 'lifecycle' )
       ? $self->res

@@ -13,7 +13,7 @@ use Frame::Server;
 use IO::Async::Loop;
 use Parallel::Prefork;
 use Server::Starter;
-use List::AllUtils qw'uniq any first all';
+use List::Util qw'uniq any first all';
 
 use constant SIGRERE => qr/^(TERM|USR1)$/;
 

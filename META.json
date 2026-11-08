@@ -47,6 +47,7 @@
       },
       "runtime" : {
          "requires" : {
+            "Adjust::Params" : "0.01_06",
             "Const::Fast" : "0",
             "Const::Fast::Exporter" : "0",
             "Cpanel::JSON::XS" : "0",
@@ -54,32 +55,28 @@
             "Cwd" : "0",
             "DBD::SQLite" : "0",
             "DBI" : "0",
-            "Devel::StackTrace::WithLexicals" : "0",
             "File::ConfigDir" : "0",
             "Future" : "0",
             "Future::AsyncAwait" : "0",
             "HTML::Escape" : "0",
             "HTTP::Parser::XS" : "0",
-            "HTTP::Tinyish" : "0",
             "Hash::Ordered" : "0",
             "IO::Async" : "0",
             "IO::Async::SSL" : "0",
-            "IO::Handle::Common" : "0.01_05",
+            "IO::Handle::Common" : "0.01_07",
             "IO::Socket::SSL" : "0",
-            "IPC::Nosh" : "0.01_04",
+            "IPC::Nosh" : "0.01_05",
             "JSON::MaybeXS" : "0",
             "List::Util" : "0",
             "MIME::Types" : "0",
-            "Module::Refresh" : "0",
             "Mozilla::CA" : "0",
             "Net::Async::HTTP" : "0",
             "Net::Async::HTTP::Server" : "0",
             "Net::Async::WebSocket" : "0",
             "Net::SSLeay" : "0",
             "Object::Pad" : "0",
-            "PadWalker" : "0",
             "Parallel::Prefork" : "0",
-            "Path::Try" : "0",
+            "Path::Try" : "0.01_03",
             "Plack" : "0",
             "SQL::Abstract" : "0",
             "Server::Starter" : "0",
@@ -90,7 +87,7 @@
             "Time::HiRes" : "0",
             "Time::Moment" : "0",
             "meta" : "0",
-            "perl" : "v5.44.0"
+            "perl" : "v5.40.0"
          }
       },
       "test" : {
@@ -114,7 +111,7 @@
    },
    "version" : "0.01_08",
    "x_generated_by_perl" : "v5.44.0",
-   "x_serialization_backend" : "Cpanel::JSON::XS version 4.43",
+   "x_serialization_backend" : "Cpanel::JSON::XS version 4.80",
    "x_spdx_expression" : "Artistic-1.0-Perl OR GPL-1.0-or-later",
    "x_static_install" : 0
 }

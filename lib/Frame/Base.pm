@@ -7,11 +7,12 @@ use utf8;
 use v5.44;
 
 use Const::Fast;
-use List::Util qw(any);
+use List::Util qw(any all);
 use JSON::MaybeXS;
 use Time::HiRes;
 use IO::Handle::Common;
 use builtin;
+use Syntax::Keyword::Dynamically;
 
 use parent 'Exporter';
 
@@ -19,23 +20,31 @@ use vars qw'@EXPORT @EXPORT_OK @EXPORT_SUB @EXPORT_COMMON';
 use subs qw'dmsg json __pkgfn__ callstack refstr';
 
 @EXPORT     = qw(dmsg json __pkgfn__ callstack refstr);
-@EXPORT_SUB = qw(@EXPORT);
+@EXPORT_SUB = @EXPORT;
+
+IO->decorate;
+
+const our $modname_sep => qr/\-|::|\//;
+const our $modname_ptn => qr/([a-z0-9]+)(?:$modname_sep)?(?:\.pm)?$/i;
 
 const our $DEV_MODE   => $ENV{PLACK_ENV} && $ENV{PLACK_ENV} eq 'development';
 const our $DEBUG_MODE => any { $_ } @ENV{qw'FRAME_DEBUG DEBUG'};
 
-const our %json_default_param =>
-  ( utf8 => 1, $DEV_MODE ? ( pretty => 1 ) : () );
-const our $json_default => JSON::MaybeXS->new( {%json_default_param} );
-
-const our $package => __PACKAGE__;
+const our $isnum        => qr/^[0-9]+$/;
+const our %json_default => ( utf8 => 1 );
 
 field $loop;
-field $app : weak : param : accessor = undef;
-field $json : accessor { $Frame::Base::json_default };
+field $app        : weak : param : accessor = undef;
+field $json       : accessor //= JSON::MaybeXS->new( \%json_default );
 field $debug_mode : param : accessor = $DEBUG_MODE;
-field $dev_mode   : param : accessor = $DEV_MODE;
+field $dev_mode   : accessor = $DEV_MODE;
 
+ADJUST            : params (:$dev_mode //= $ENV{PLACK_ENV}, %param) {
+    if ( $dev_mode eq 'development' ) {
+        $self->dev_mode(1);
+        $json->pretty(1);
+    }
+};
 field $debug : reader = $ENV{DEBUG} || 1;
 
 field $ddn_uplvl    : param : accessor = 3;
@@ -51,21 +60,51 @@ APPLY($class_mop) {
     __PACKAGE__->apply($class_mop)
 };
 
+method parse_pkg_iden ($in) {
+    my @parts = split /$modname_sep/, $in;
+    my %name;
+
+    if ( all { $_ =~ $modname_ptn } (@parts) ) {
+        $name{dist}    = join '-',  @parts;
+        $name{package} = join '::', @parts;
+
+        dynamically $parts[ scalar @parts - 1 ] =
+          $parts[ scalar @parts - 1 ] . '.pm';
+
+        $name{path} = join '/', @parts;
+    }
+
+    dmsg( $in, \%name );
+}
+
 method apply : common ($class_mop) {
-    $class->export_sub($class_mop);
-    $class->export_common($class_mop);
+    foreach my $meth (qw'export_sub export_common') {
+        try {
+            $class->$meth($class_mop)
+        }
+        catch ($e) {
+            error $e;
+            dmsg $class_mop, $meth,
+        }
+    }
+
+    # $class->export_sub($class_mop);
+    # $class->export_common($class_mop);
 }
 
 method export_sub : common ($class_mop) {
     foreach my $common (@EXPORT_SUB) {
-        $class_mop->add_method( $common, common => 1, \&$common );
+
+        $class_mop->add_method( $common, common => 1, \&$common )
+          unless $class_mop->get_method($common);
     }
 }
 
 method export_common : common ($class_mop) {
     my $class = $class_mop->name;
     foreach my $common (@EXPORT_COMMON) {
-        $class_mop->add_method( $common, common => 1, sub { $class->$common } );
+        $class_mop->add_method( $common, common => 1, sub { $class->$common } )
+          unless $class_mop->get_method($common);
     }
 }
 
@@ -92,11 +131,6 @@ sub epoch( $join = '', %opt ) {
       if $opt{ms_pad} && $opt{ms_pad} >= 1;
 
     join $join, $sec, $ms;
-}
-
-sub __pkgfn__ ( $class, $pkgname = undef ) {
-    $pkgname //= $class;
-    "$pkgname.pm" =~ s/::/\//rg;
 }
 
 sub callstack ( $class = undef ) {

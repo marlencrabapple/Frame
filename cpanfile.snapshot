@@ -368,12 +368,12 @@ DISTRIBUTIONS
       Module::Build::Tiny 0.035
       URI::Escape 0
       perl 5.008001
-  Cpanel-JSON-XS-4.80
-    pathname: R/RU/RURBAN/Cpanel-JSON-XS-4.80.tar.gz
+  Cpanel-JSON-XS-4.81
+    pathname: R/RU/RURBAN/Cpanel-JSON-XS-4.81.tar.gz
     provides:
-      Cpanel::JSON::XS 4.80
-      Cpanel::JSON::XS::Boolean 4.80
-      Cpanel::JSON::XS::Type 4.80
+      Cpanel::JSON::XS 4.81
+      Cpanel::JSON::XS::Boolean 4.81
+      Cpanel::JSON::XS::Type 4.81
     requirements:
       Carp 0
       Config 0
@@ -2499,12 +2499,14 @@ DISTRIBUTIONS
       Exporter 5.57
       ExtUtils::MakeMaker 0
       perl 5.008
-  IO-Handle-Common-0.01_06-TRIAL
-    pathname: C/CR/CRABAPP/IO-Handle-Common-0.01_06-TRIAL.tar.gz
+  IO-Handle-Common-0.01_08-TRIAL
+    pathname: C/CR/CRABAPP/IO-Handle-Common-0.01_08-TRIAL.tar.gz
     provides:
-      IO::Handle::Common 0.01_06
+      IO::Handle::Common 0.01_08
       IO::Handle::Common::Base undef
       IO::Handle::Common::Handle undef
+      IO::Handle::Common::IO undef
+      IO::Handle::Common::Path undef
     requirements:
       Class::Exporter 0
       Const::Fast 0
@@ -2554,10 +2556,10 @@ DISTRIBUTIONS
       Symbol 0
       strict 0
       warnings 0
-  IPC-Nosh-0.01_04-TRIAL
-    pathname: C/CR/CRABAPP/IPC-Nosh-0.01_04-TRIAL.tar.gz
+  IPC-Nosh-0.01_05-TRIAL
+    pathname: C/CR/CRABAPP/IPC-Nosh-0.01_05-TRIAL.tar.gz
     provides:
-      IPC::Nosh 0.01_04
+      IPC::Nosh 0.01_05
       IPC::Nosh::Mux undef
     requirements:
       Class::Exporter 0
@@ -3738,10 +3740,10 @@ DISTRIBUTIONS
       Scalar::Util 1.14
       XSLoader 0.02
       perl 5.010001
-  Mozilla-CA-20261020
-    pathname: L/LW/LWP/Mozilla-CA-20261020.tar.gz
+  Mozilla-CA-20261105
+    pathname: L/LW/LWP/Mozilla-CA-20261105.tar.gz
     provides:
-      Mozilla::CA 20261020
+      Mozilla::CA 20261105
     requirements:
       ExtUtils::MakeMaker 0
   Net-Async-HTTP-0.50
@@ -4512,20 +4514,19 @@ DISTRIBUTIONS
     requirements:
       Exporter 0
       perl 5.006
-  SQL-Abstract-2.000001
-    pathname: M/MS/MSTROUT/SQL-Abstract-2.000001.tar.gz
+  SQL-Abstract-2.000003
+    pathname: G/GE/GETTY/SQL-Abstract-2.000003.tar.gz
     provides:
       Chunkstrumenter undef
-      DBIx::Class::SQLMaker::Role::SQLA2Passthrough undef
-      SQL::Abstract 2.000001
-      SQL::Abstract::Formatter undef
-      SQL::Abstract::Parts undef
-      SQL::Abstract::Plugin::BangOverrides undef
-      SQL::Abstract::Plugin::ExtraClauses undef
-      SQL::Abstract::Reference undef
-      SQL::Abstract::Role::Plugin undef
-      SQL::Abstract::Test undef
-      SQL::Abstract::Tree undef
+      SQL::Abstract 2.000003
+      SQL::Abstract::Formatter 2.000003
+      SQL::Abstract::Parts 2.000003
+      SQL::Abstract::Plugin::BangOverrides 2.000003
+      SQL::Abstract::Plugin::ExtraClauses 2.000003
+      SQL::Abstract::Reference 2.000003
+      SQL::Abstract::Role::Plugin 2.000003
+      SQL::Abstract::Test 2.000003
+      SQL::Abstract::Tree 2.000003
     requirements:
       Exporter 5.57
       ExtUtils::MakeMaker 0
