@@ -6,17 +6,16 @@ role Frame::Config : does(Frame::Base);
 use utf8;
 use v5.44;
 
-use TOML::Tiny;    #'from_toml';
 use Path::Tiny;
 use File::ConfigDir;
 use Const::Fast;
 use IO::Handle::Common;
-use WWW::srvpath::Util;
-use Sublike::Extended;
+use List::Util qw'first uniq';
+use TOML::Tiny;
 
-field $tt = TOML::Tiny->new( strict => 1, utf8 => 1 );
+field $reset_config : accessor : param //= 0;
 
-method flatten : common ($optdef) {
+method flatten : prototype($) : common ($optdef) {
     map {
         (
             $_ => [
@@ -32,7 +31,7 @@ method flatten : common ($optdef) {
     } keys %$optdef;
 }
 
-method canon_alias_kv : common  (%optdef) {
+method canon_alias_kv : common : prototype(%) (%optdef) {
     foreach my ( $canon, $allname ) ( $class->flatten( \%optdef ) ) {
         my $prefix = $optdef{$canon}->{prefix};
 
@@ -137,66 +136,140 @@ sub default_options {
 
 }
 
-const our %DEFAULT => (default_options);
+const our %DEFAULT => default_options;
 
 const our @CONFIGDIR_DEFAULT =>
   ( path(File::ConfigDir::xdg_config_home)->absolute, path("./")->absolute, );
 
-field $toml = TOML::Tiny->new;
+method toml(%opt) {
+    state $toml //= TOML::Tiny->new( %opt, strict => 1 );
+    $toml;
+}
+
 field $file = [
-    grep { $_->is_file }
-    map  { path("$_/srvpath.toml") }
-    grep { $_ } @CONFIGDIR_DEFAULT
+
+    # grep { $_->is_file }
+    # map  { path("$_/srvpath.toml") }
+    # grep { $_ } @CONFIGDIR_DEFAULT
 ];
+
+ADJUST {
+    my $app_class = __CLASS__->parse_pkg_iden(__CLASS__);
+
+    unshift @$file, grep { $_->is_file }
+      map {
+        my $dir = path("$_/$app_class/");
+        $dir->mkdir unless $dir->is_dir;
+        path("$_/$app_class/config.toml")->absolute
+      }
+      grep { $_ }
+      @Frame::Config::CONFIGDIR_DEFAULT
+};
 
 field $data : reader = {};
 
-# User provided/non-default config files. Fatal when path does not exist.
 ADJUST : params (:$config = []) {
+    dmsg $config;
+
+  # Default configuration files. May warn on error but will fall back to minimal
+  # inline config
+    $self->default_config unless $self->reset_config;
+
+    # User provided/non-default config files. Fatal when path does not exist.
     $self->load_config($_)
       for @$config;
 };
 
-method default_config () {
+method default_config {
     for my $path (@$file) {
-        if ( !$self->$self->try_config($file) ) {
+        my $_config = $self->try_config( $path, dest => $data );
+        if ( !$path->exists || refstr($_config) ne 'HASH' ) {
+            dmsg $path, $_config;
             if ( $path->parent eq $CONFIGDIR_DEFAULT[0] ) {
-                $$file[0]->spew_utf8();
+                dmsg $path, $data, $self->toml->encode($data);
+                $path->spew_utf8( $self->toml->encode($data) );
             }
         }
+        $path = $_config;
     }
-    $self->try_config($_) for $file->@*;
 }
 
 method try_config ( $file, %opt ) {
     $self->load_config( $file, %opt, try => 1 );
 }
 
-method load_config ( $file, %opt ) {
-    my $path = path($file)->realpath;
+method load_config ( $in, %opt ) {
+    my $path = path($in)->absolute;
 
     if ( !$path->exists ) {
         return undef if $opt{try};
-        fatal "Config file '$file' does not exist.";
+        fatal "Config file '$path' does not exist.";
     }
 
-    my $data = $toml->decode( path($path)->slurp_utf8 );
-    $self->merge_config( $data, $path );
+    my $data_merge = $self->toml->decode( $path->slurp_utf8 );
+    my $dest       = $self->merge_config($data_merge);
+    @$file = uniq @$file, $path;
+
+    $dest;
 }
 
-extended method merge_config (
-    $data, : $file //= \"",
-    : $dest //= $data
-  )
-{
+method clear ( $key, $val, $src, $dst ) {
+
+    # dmsg $key, $val, $src, $dst;
+    if ( my $type = builtin::reftype($val) ) {
+        my ( $sigil, $name ) = sigil($val);
+        dmsg $sigil, $name, $type;
+        eval "$sigil\$name = ()";
+        $val =
+            $type eq 'ARRAY' ? []
+          : $type eq 'HASH'  ? {}
+          :                    fatal "Cannot call reset on '$type' key '$key'";
+
+    }
+    else { $val = undef }
+
+}
+use subs 'reset';
+*reset = *clear;
+
+method default ( $key, $val, $src, $dst ) {
+
+}
+
+method merge_config ( $data_merge, $dest = $data ) {
+    const my @metaprefix => qw(clear reset default);
+
+    my $keyptn = join '|', keys %$data_merge, keys %$dest;
+    $keyptn = qr/$keyptn/;
 
     foreach my ( $key, $val ) ( $data_merge->%* ) {
+
+        # my $keyptn = join '|', keys %$data;
+        # $keyptn = qr/($keyptn)/;
+        # dmsg $key, $val, $keyptn, qr/^$_($keyptn)$/;
+
+        if (
+            my $subname =
+            first {
+
+                my $prefix = $_;
+                my $ptn    = qr/^$prefix\_$keyptn$/;
+
+                # dmsg $key, $ptn, ( $key =~ /^$prefix\_($keyptn)$/g );
+                $key =~ /^$prefix\_($keyptn)$/g
+            } @metaprefix
+          )
+        {
+            # dmsg $subname;
+            $self->$subname( $key, $val, $data_merge, $dest );
+        }
         if ( my $val_curr = $$dest{$key} ) {
-            if (   ( !ref $val && !ref $val_curr )
-                || ( ref $val eq ref $val_curr ) )
-            {
+            if ( refstr($val) eq refstr($val_curr) ) {
                 if ( ref $val eq 'ARRAY' ) {
-                    push @$val_curr, @$val;
+                    if ( scalar @$val ) {
+                        push @$val_curr, @$val;
+                    }
+                    else { @$val_curr = (); }
                 }
                 elsif ( ref $val eq 'HASH' ) {
 
@@ -204,32 +277,32 @@ extended method merge_config (
                     $self->merge_config( $val, $val_curr );
                 }
                 else {
-                    # $$dest{$key} = $val;
-                    $val_curr = $val;
+                    $$dest{$key} = $val;
+
+                    # $val_curr = $val;
                 }
             }
             else {
                 fatal "Config key '$key' has type mismatch: current type is '"
-                  . ref $val_curr
+                  . reftype($val_curr)
                   . "' but new value has type '"
-                  . ref $val . "'";
+                  . reftype($val) . "'";
             }
         }
         else {
             $$dest{$key} = $val;
+
+            # if for $alias{$key}->@()
         }
     }
     $dest;
 }
 
 method config (%opt) {
-
-    # $$data{merged};
     $data;
 }
 
 const our $config_builtin_toml => <<'...';
-[global]
  charset = 'UTF-8'
  listen =':3223'
  enable-ssl = 1

@@ -58,10 +58,10 @@ method render (
     #my $class = __CLASS__;
     my $class = __PACKAGE__;
 
-    dynamically $res =
-      ( $opts{noop} || $config->{template}{default_res} eq 'lifecycle' )
-      ? $self->res
-      : $req->new_response;
+    # dynamically $res =
+    #   ( $opts{noop} || $config->{template}{default_res} eq 'lifecycle' )
+    #   ? $self->res
+    #   : $req->new_response;
 
     $content_type = $res->content_type;
     $opts{charset} //= $self->app->charset;
@@ -97,7 +97,8 @@ method return_error ( $content, $status, $content_type = undef, %opt ) {
     $content = { status => $status, msg => $content }
       if ( $content_type // $req->maybe_ajax ) =~ Frame::Request::JSONRE;
 
-    $self->render( $content, $status, $content_type, %opt, noop => 1 );
+    $self->render( $content, $status, ($content_type
+              // "text/html; charset=$opt{charset}" ), %opt, noop => 1 );
 }
 
 method return_500 ( $content = '500 - Internal server error', @args ) {
@@ -112,11 +113,12 @@ method return_403 ( $content = '403 - Forbidden', @args ) {
     $self->return_error( $content, 403, @args );
 }
 
-method render_error ( $content, $status, $content_type = undef, @args ) {
+method render_error ( $content, $status, $content_type = undef, %opt ) {
     $content = { status => $status, msg => $content }
       if ( $content_type // $req->maybe_ajax ) =~ Frame::Request::JSONRE;
 
-    $self->render( $content, $status, $content_type, @args );
+    $self->render( $content, $status, ($content_type
+              // "text/html; charset=$opt{charset}" ), %opt );
 }
 
 method render_500 ( $content = '500 - Internal server error', @args ) {

@@ -32,8 +32,9 @@ ADJUSTPARAMS($params) {
 
     $name //= $pattern->pattern =~ s/$NAME_RE//gr;
 
-    my $depth = scalar @pattern_arr - 1;
-    my $i     = 0;
+    my $depth = scalar @pattern_arr -
+      1;    #scalar @pattern_arr ? scalar @pattern_arr - 1 : 0;
+    my $i = 0;
 
     foreach my $method (@$method) {
         my $branches = $self->tree->{$method}[$depth] //= {};

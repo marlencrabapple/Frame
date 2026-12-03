@@ -167,7 +167,7 @@ method dispatch ($req) {
     $res;
 }
 
-method add_middlware($package) {
+method add_middleware($package) {
 
 }
 
